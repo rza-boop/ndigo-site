@@ -21,6 +21,10 @@ PAGES = {  # src, out dir, title, description
 FAV = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Crect width='9' height='9' fill='%2316141A'/%3E"
        "%3Cpath fill='%23E100FF' d='M1 3h1v4H1zM2 3h1v1H2zM3 3h2v1H3zM5 4h1v3H5z'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%237CFF4F'/%3E%3C/svg%3E")
 HIDE = "<style>.review,.tag{display:none!important}</style>"
+GA_ID = "G-YPRTXWCXV0"
+GTAG = ('<script async src="https://www.googletagmanager.com/gtag/js?id=' + GA_ID + '"></script>'
+        '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
+        'gtag("js",new Date());gtag("config","' + GA_ID + '");</script>')
 FORM = "https://formsubmit.co/ajax/frank@frankwhitedealsdope.com"
 
 def strip_skeleton(s):
@@ -62,6 +66,7 @@ def build(key, src, out, title, desc):
 <meta name="theme-color" content="#16141A">
 <style>body{{margin:0}}img{{max-width:100%}}[hidden]:not([hidden=until-found i]){{display:none!important}}</style>
 {HIDE}
+{GTAG}
 </head><body>
 """
     d = SITE / src; d.mkdir(parents=True, exist_ok=True)
@@ -106,12 +111,12 @@ def build_privacy():
 <h2>what we collect</h2>
 <ul>
 <li><b>Your email address</b>, only if you type it into the sign-up box on the games page. It is sent to our inbox through FormSubmit (formsubmit.co), which delivers the form.</li>
-<li>Nothing else. This site has no accounts, no analytics, no advertising trackers, and sets no cookies of its own.</li>
+<li><b>Aggregate site analytics:</b> we use Google Analytics 4 (GA4) to measure overall visits and page views. We have no user accounts and no advertising trackers.</li>
 </ul>
 <h2>services this site loads</h2>
 <ul>
 <li>The site is hosted on GitHub Pages. GitHub may log your IP address to serve and protect the site.</li>
-<li>Fonts are loaded from Google Fonts, so Google receives the request for them.</li>
+<li>Fonts are loaded from Google Fonts, and aggregate traffic is measured with Google Analytics 4 (GA4).</li>
 <li>Links to Spotify, Substack and other sites take you to those sites, which have their own policies.</li>
 </ul>
 <h2>how we use your email</h2>
