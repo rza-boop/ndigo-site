@@ -15,7 +15,7 @@ PAGES = {  # src, out dir, title, description
  "home":      ("", "ndigo cartel", "ndigo cartel. books, playlists, games and merch."),
  "books":     ("books/", "books · ndigo cartel", "Overtime editions and illustrated classics from ndigo cartel."),
  "playlists": ("playlists/", "playlists · ndigo cartel", "Spin the ndigo cartel playlists and open them on Spotify."),
- "games":     ("games/", "games · ndigo cartel", "LOR HEX and The Tester, coming soon from ndigo cartel."),
+ "games":     ("games/", "games · ndigo cartel", "the tester — world 1: neon baltimore. playable now in your browser on desktop, controller, or mobile."),
  "merch":     ("merch/", "merch · ndigo cartel", "ndigo cartel merch. Exclusive, never on Amazon."),
 }
 FAV = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Crect width='9' height='9' fill='%2316141A'/%3E"
@@ -25,7 +25,11 @@ GA_ID = "G-YPRTXWCXV0"
 GTAG = ('<script async src="https://www.googletagmanager.com/gtag/js?id=' + GA_ID + '"></script>'
         '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
         'gtag("js",new Date());gtag("config","' + GA_ID + '");</script>')
-FORM = "https://formsubmit.co/ajax/frank@frankwhitedealsdope.com"
+HOME_LD = ('<script type="application/ld+json">{"@context":"https://schema.org","@graph":['
+           '{"@type":"WebSite","name":"ndigo cartel","url":"https://www.ndigocartel.com/"},'
+           '{"@type":"Organization","name":"ndigo cartel","legalName":"Dream Bigger Media Group, LLC",'
+           '"url":"https://www.ndigocartel.com/","logo":"https://www.ndigocartel.com/og.jpg",'
+           '"sameAs":["https://www.instagram.com/ndigocartel/","https://www.youtube.com/@ndigocartel"]}]}</script>')
 
 def strip_skeleton(s):
     if s.lstrip().lower().startswith("<!doctype"):
@@ -37,24 +41,23 @@ def build(key, src, out, title, desc):
     s = strip_skeleton((SRC / f"{key}.html").read_text())
     s = re.sub(r"<title>.*?</title>\s*", "", s, count=1, flags=re.S)
     s = re.sub(r'<meta charset="utf-8">\s*|<meta name="claude:viewport-fit-sides"[^>]*>\s*', "", s)
-    # review notes are internal: empty the description, keep the elements the scripts look up
-    s = re.sub(r'(<div class="what">).*?(</div>)', r"\1\2", s, count=1, flags=re.S)
-    s = re.sub(r'(<div class="tag">).*?(</div>)', r"\1\2", s, count=1, flags=re.S)
+    # Strip internal review chrome, layout-study tags, and review-DB script tails from production output.
+    s = re.sub(r'<div class="review\b.*?</div></div>\s*', "", s, count=1, flags=re.S)
+    s = re.sub(r'<div class="tag">.*?</div>\s*', "", s, count=1, flags=re.S)
     s = re.sub(r'<div class="footer">layout study[^<]*</div>\s*', "", s)  # merch comp's study line
+    s = re.sub(r'\nlet vote=null,.*?\}\)\(\);\s*(?=</script>)', "\n", s, count=1, flags=re.S)
     s = s.replace('<a href="#">ndigo cartel</a>', '<a href="/">ndigo cartel</a>')
     for aid, path in ART.items():
         s = s.replace(f'href="https://claude.ai/artifact/{aid}" target="_blank" rel="noopener"', f'href="{path}"')
         s = s.replace(f"https://claude.ai/artifact/{aid}", path)
-    if key == "games":  # the comp saved sign-ups to the artifact db; on the site they go to the list inbox
-        old = 'const db=await (window.claude?.use?.("db") ?? null); if(db) await db.collection("signups").add({email:v,at:Date.now(),from:"games"});'
-        assert old in s, "games sign-up code changed"
-        s = s.replace(old, f'const r=await fetch("{FORM}",{{method:"POST",headers:{{"Content-Type":"application/json",Accept:"application/json"}},body:JSON.stringify({{email:v,_subject:"ndigo cartel · games sign-up",from:"ndigocartel.com/games"}})}}); if(!r.ok) throw new Error(r.status);')
     s = s.replace("= $1 usd · placeholder prints and counts", "= $1 usd · booth opens soon")
     url = ORIGIN + "/" + src
+    ld = f"\n{HOME_LD}" if key == "home" else ""
     head = f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
@@ -66,7 +69,7 @@ def build(key, src, out, title, desc):
 <meta name="theme-color" content="#16141A">
 <style>body{{margin:0}}img{{max-width:100%}}[hidden]:not([hidden=until-found i]){{display:none!important}}</style>
 {HIDE}
-{GTAG}
+{GTAG}{ld}
 </head><body>
 """
     d = SITE / src; d.mkdir(parents=True, exist_ok=True)
@@ -106,27 +109,33 @@ def build_privacy():
 </div></nav>
 <main class="legal gut"><div class="in led">
 <h1>privacy policy</h1>
-<p class="d">Effective 13 November 2026</p>
-<p>ndigo cartel is a brand and division of {LEGAL}. This site, www.ndigocartel.com, and the games, books, playlists and merch published under the ndigo cartel name are operated by {LEGAL} ("we", "us").</p>
+<p class="d">Effective 29 November 2026</p>
+<p>ndigo cartel is a brand and division of {LEGAL}. This site, www.ndigocartel.com, our web arcade at play.ndigocartel.com, and the games, books, playlists and merch published under the ndigo cartel name are operated by {LEGAL} ("we", "us").</p>
 <h2>what we collect</h2>
 <ul>
-<li><b>Your email address</b>, only if you type it into the sign-up box on the games page. It is sent to our inbox through FormSubmit (formsubmit.co), which delivers the form.</li>
-<li><b>Aggregate site analytics:</b> we use Google Analytics 4 (GA4) to measure overall visits and page views. We have no user accounts and no advertising trackers.</li>
+<li><b>Mailing list email address:</b> if you enter your email on the games page (or opt in inside a game), we store it in Kit (kit.com) via our Cloudflare Pages subscription service so we can send game release and drop updates.</li>
+<li><b>Aggregate site analytics (www.ndigocartel.com only):</b> we use Google Analytics 4 (GA4) to measure overall visits and page views on www.ndigocartel.com. We do not run third-party advertising trackers on either domain.</li>
 </ul>
-<h2>services this site loads</h2>
+<h2>the tester &amp; play.ndigocartel.com</h2>
 <ul>
-<li>The site is hosted on GitHub Pages. GitHub may log your IP address to serve and protect the site.</li>
-<li>Fonts are loaded from Google Fonts, and aggregate traffic is measured with Google Analytics 4 (GA4).</li>
-<li>Links to Spotify, Substack and other sites take you to those sites, which have their own policies.</li>
+<li><b>Guest play:</b> you can play The Tester as a guest with zero sign-in. Your progress stays in your own browser storage.</li>
+<li><b>Optional email sign-in &amp; cloud saves:</b> if you choose to sign in with email on play.ndigocartel.com, we store your email address, stage progress, and any optional playtest feedback notes you submit in our Cloudflare D1 database, and set a 30-day HttpOnly session cookie (<code>ndigo_arcade_session</code>) so your save syncs across sessions.</li>
+<li><b>No third-party ad trackers:</b> play.ndigocartel.com does not run GA4 or any third-party advertising trackers. Cloudflare Pages may process IP addresses for delivery and abuse rate limiting (stored only as short-lived one-way hashes).</li>
+<li><b>Export or delete anytime:</b> open <b>account &amp; privacy</b> inside the game to download a JSON export of your data or permanently delete your account, saves, and email from our database.</li>
+</ul>
+<h2>services these sites load</h2>
+<ul>
+<li>www.ndigocartel.com is hosted on GitHub Pages; play.ndigocartel.com and our sign-up endpoint run on Cloudflare Pages. Both hosts may log IP addresses to serve and protect the sites.</li>
+<li>Mailing list subscriptions and release emails are managed by Kit (kit.com).</li>
+<li>Fonts are loaded from Google Fonts, and aggregate traffic on www.ndigocartel.com is measured with Google Analytics 4 (GA4).</li>
+<li>Links to Spotify, Amazon, Substack and other sites take you to those sites, which have their own policies.</li>
 </ul>
 <h2>how we use your email</h2>
-<p>To tell you about ndigo cartel games and releases. We do not sell it, rent it or trade it.</p>
-<h2>removing your email</h2>
-<p>Write to <a href="mailto:{CONTACT}">{CONTACT}</a> and we will remove it.</p>
-<h2>games and apps</h2>
-<p>As ndigo cartel games and apps are released, what each one collects will be listed on this page.</p>
+<p>To keep your optional cloud saves (if you sign in to play.ndigocartel.com) and, only if you opt in, to tell you about ndigo cartel games, new worlds, and early-player drops. We do not sell, rent, or trade your email.</p>
+<h2>removing your email or data</h2>
+<p>Click the unsubscribe link at the bottom of any email, use <b>delete my data</b> inside play.ndigocartel.com, or write to <a href="mailto:{CONTACT}">{CONTACT}</a> and we will remove your data.</p>
 <h2>children</h2>
-<p>This site is not directed to children under 13, and we do not knowingly collect personal information from them.</p>
+<p>This site and our games are not directed to children under 13, and we do not knowingly collect personal information from them.</p>
 <h2>changes</h2>
 <p>If this policy changes, the new version and its date will be posted here.</p>
 <h2>contact</h2>
@@ -137,6 +146,7 @@ def build_privacy():
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
@@ -146,6 +156,7 @@ def build_privacy():
 <style>
 {css}
 </style>
+{GTAG}
 </head><body class="nopegs">
 {body}
 </body></html>

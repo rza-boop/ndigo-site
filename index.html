@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>ndigo cartel</title>
 <meta name="description" content="ndigo cartel. books, playlists, games and merch.">
 <link rel="canonical" href="https://www.ndigocartel.com/">
@@ -13,9 +14,7 @@
 <meta name="theme-color" content="#16141A">
 <style>body{margin:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <style>.review,.tag{display:none!important}</style>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-YPRTXWCXV0"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-YPRTXWCXV0");</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YPRTXWCXV0"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-YPRTXWCXV0");</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"ndigo cartel","url":"https://www.ndigocartel.com/"},{"@type":"Organization","name":"ndigo cartel","legalName":"Dream Bigger Media Group, LLC","url":"https://www.ndigocartel.com/","logo":"https://www.ndigocartel.com/og.jpg","sameAs":["https://www.instagram.com/ndigocartel/","https://www.youtube.com/@ndigocartel"]}]}</script>
 </head><body>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Martian+Mono:wght@400;600&display=swap">
@@ -134,18 +133,6 @@ footer.site svg{height:34px;width:auto;display:block}
 @media (max-width:600px){.wide{grid-template-columns:1fr}}
 </style>
 
-<div class="review gut"><div class="in">
-  <div class="what"></div>
-  <div class="toggles" role="group" aria-label="Header options">
-    <button type="button" data-t="pegs" aria-pressed="true">unlit pegs</button>
-    <button type="button" data-t="glow" aria-pressed="true">glow</button>
-    <button type="button" data-t="flicker" aria-pressed="true">flicker</button>
-    <button type="button" data-t="replay" aria-pressed="false">replay light-up</button>
-  </div>
-  <div class="vote"><div class="seg" role="group" aria-label="Vote on this layout"><button type="button" data-v="Pick" aria-pressed="false">Pick</button><button type="button" data-v="Revise" aria-pressed="false">Revise</button><button type="button" data-v="Drop" aria-pressed="false">Drop</button></div>
-    <textarea id="note-home" placeholder="Note (bigger board, different dot size, kill the pegs…)" aria-label="Note on this layout"></textarea><span class="status" id="status">Connecting…</span></div>
-</div></div>
-
 <header class="board gut"><div class="in">
   <div id="mark"></div>
   <div class="meta led"><span></span><span>status <span class="g">online</span> <span class="cursor" aria-hidden="true"></span></span></div>
@@ -174,8 +161,6 @@ footer.site svg{height:34px;width:auto;display:block}
 </main>
 
 <footer class="site gut"><div class="in led"><span id="sq"></span><span>ndigo cartel · a division of Dream Bigger Media Group, LLC · <a href="/privacy/" style="color:inherit">privacy</a></span></div></footer>
-<div class="tag"></div>
-
 <script>
 const P="#E100FF", G="#7CFF4F";
 const GL = {
@@ -258,23 +243,5 @@ document.querySelectorAll(".scr.eq canvas").forEach(cv=>{
   requestAnimationFrame(frame);});
 addEventListener("resize",()=>document.querySelectorAll(".scr canvas").forEach(sizeCv));
 
-let vote=null, note="", db=null;
-const segBtns=[...document.querySelectorAll(".seg button")];
-const ta=document.getElementById("note-home");
-function paint(){segBtns.forEach(b=>b.setAttribute("aria-pressed",String(vote===b.dataset.v))); if(document.activeElement!==ta) ta.value=note;}
-segBtns.forEach(b=>b.addEventListener("click",()=>{vote=vote===b.dataset.v?null:b.dataset.v; paint(); save();}));
-ta.addEventListener("change",()=>{note=ta.value; save();});
-function setStatus(t){document.getElementById("status").textContent=t}
-async function save(){
-  const data={r:vote,note,pegs:opts.pegs,glow:opts.glow,at:Date.now()};
-  if(!db){try{localStorage.setItem("ndigo-home",JSON.stringify(data))}catch(e){} return;}
-  try{await db.doc("home/layout3").set(data); setStatus("Saved");}catch(e){setStatus("Didn’t save: "+(e?.message||e?.code||"error"))}
-}
-(async()=>{
-  db=await (window.claude?.use?.("db") ?? null);
-  if(!db){setStatus("Saving in this browser only.");return;}
-  setStatus("Connected.");
-  db.doc("home/layout3").onSnapshot(s=>{const v=s.data(); if(v){vote=v.r||null; note=v.note||""; paint();}}, e=>setStatus("Lost the connection. Reload."));
-})();
 </script>
 </body></html>

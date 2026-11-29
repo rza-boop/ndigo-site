@@ -112,6 +112,9 @@ header.top svg{height:46px;width:auto;display:block}
 .signup input{flex:1;min-width:200px;font:400 24px/1 var(--vt);color:var(--ink);background:#0e0c11;border:1px solid #3a3444;border-radius:3px;padding:12px 14px}
 .signup input:focus{outline:2px solid var(--G);outline-offset:1px}
 .signup .msg{width:100%;font-size:20px;color:var(--G);min-height:1.2em}
+.signup .fine{width:100%;font-size:17px;color:var(--dim);margin-top:-2px}
+.signup .fine a{color:var(--G)}
+.signup .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 /* footage */
 .footage{padding-block:40px 10px}
 .footage h2{font:400 26px/1 var(--vt);color:var(--P);margin:0 0 6px}
@@ -150,7 +153,7 @@ header.top svg{height:46px;width:auto;display:block}
 
 <header class="top gut"><div class="in">
   <div class="brand"><span id="mark"></span><span class="crumb"><a href="#">ndigo cartel</a> / <b>games</b></span></div>
-  <div class="soon">catalog coming soon</div>
+  <div class="soon">world 1 demo live</div>
 </div></header>
 
 <section class="hero" id="hero" aria-label="LOR HEX hype reel">
@@ -165,15 +168,15 @@ header.top svg{height:46px;width:auto;display:block}
     <div class="tl gut"><span>lor hex run</span><span id="tc">00:00</span></div>
     <div class="bl gut">
       <div>
-        <div class="acts"><a class="btn" href="https://play.ndigocartel.com/the-tester">play the demo</a></div></div>
+        <div class="acts"><a class="btn" id="play-demo-cta" href="https://play.ndigocartel.com/the-tester/">play the demo</a></div></div>
       <div class="wl"><div class="name" id="wname"></div><div class="bar"><span id="barfill"></span></div></div>
     </div>
   </div>
 </section>
 
 <section class="signup gut"><div class="in">
-  <div><h2>get the drop. <b>be first in.</b></h2><p>Trailer cuts, gameplay footage and the release date for The Tester, straight to your inbox.</p></div>
-  <form id="signup" novalidate><input id="email" type="email" required placeholder="you@email.com" aria-label="Email address" autocomplete="email"><button class="btn" type="submit">notify me</button><div class="msg" id="smsg" aria-live="polite"></div></form>
+  <div><h2>world 1 is live. <b>get the world 2 drop.</b></h2><p>the tester — world 1: neon baltimore is playable right now in your browser on desktop, gamepad, or mobile. jump in as a guest or sign in to keep cloud saves — or drop your email for world 2, new levels, and early-player perks.</p></div>
+  <form id="signup" novalidate><input id="email" type="email" required placeholder="you@email.com" aria-label="Email address" autocomplete="email"><input id="hp-website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"><button class="btn" id="sbtn" type="submit">notify me</button><div class="msg" id="smsg" aria-live="polite"></div><div class="fine">no third-party ad trackers · unsubscribe anytime · <a href="/privacy/">privacy policy</a></div></form>
 </div></section>
 
 <section class="footage gut"><div class="in">
@@ -192,7 +195,7 @@ const GL={n:[".....",".....","#.##.","##..#","#...#","#...#","#...#",".....","..
  document.getElementById("mark").innerHTML=`<svg viewBox="0 0 ${(x-1)*4} 36" aria-label="ndigo"><defs><filter id="gl"><feGaussianBlur stdDeviation=".9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#gl)">${c}</g></svg>`;})();
 const hero=document.getElementById("hero");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* the trailer: 22 s, cut to the ElevenLabs track (score + sound design + VO at 0.4 / 4.0 / 13.2 / 18.6 s).
+/* the trailer: 22 s, synced to the score track (audio cues at 0.4 / 4.0 / 13.2 / 18.6 s).
    With sound it runs on the audio clock; silent, it loops on its own. */
 const CUT=[
  {card:["ndigo cartel","","introduces"], d:3400, where:"ndigo cartel introduces"},
@@ -204,7 +207,7 @@ const CUT=[
  {s:"ship",  move:"panu",  d:1500, cut:"shards", where:"peter & wendy · the harbour"},
  {s:"train", move:"drift", d:2600, cut:"flash",  where:"reality · the late train", big:"LET US WELCOME YOU<small>to our rabbithole</small>"},
  {s:"top",   move:"down",  d:2700, cut:"shards", where:"reality · look up"},
- {card:["","THE TESTER","coming soon"], d:3700, where:"the tester · coming soon"},
+ {card:["","THE TESTER","world 1 playable now"], d:3700, where:"the tester · world 1 live"},
 ];
 const IMG=Object.fromEntries(Object.entries(SHOTS));
 const shotsEl=document.getElementById("shots");
@@ -247,12 +250,43 @@ pb.onclick=async()=>{ try{ audio.currentTime=0; await audio.play(); playing=true
 mb.onclick=()=>{ audio.muted=!audio.muted; mb.querySelector(".w").style.display=audio.muted?"none":""; mb.querySelector(".x").style.display=audio.muted?"":"none"; mb.setAttribute("aria-label",audio.muted?"Unmute trailer":"Mute trailer"); };
 audio.addEventListener("pause",()=>{ if(!audio.ended && playing && audio.paused){ playing=false; loop0=performance.now()-audio.currentTime*1000; pb.hidden=false; mb.hidden=true; } });
 tick();
-/* sign-up: stored in this page's database for now; the live site posts to the mailing list */
+/* forward incoming UTM parameters cleanly onto the play-the-demo CTA */
+(function(){
+  const qs=new URLSearchParams(location.search);
+  const keep=new URLSearchParams();
+  for(const k of ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"]){
+    const val=qs.get(k); if(val) keep.set(k,val);
+  }
+  const cta=document.getElementById("play-demo-cta");
+  if(cta && [...keep.keys()].length){ cta.href="https://play.ndigocartel.com/the-tester/?"+keep.toString(); }
+})();
+/* sign-up: posts to our isolated Kit v4 capture proxy on Cloudflare Pages */
 document.getElementById("signup").addEventListener("submit",async e=>{
-  e.preventDefault(); const em=document.getElementById("email"), msg=document.getElementById("smsg"); const v=em.value.trim();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ msg.textContent="That email doesn't look right. Check it and try again."; em.focus(); return; }
-  try{ const db=await (window.claude?.use?.("db") ?? null); if(db) await db.collection("signups").add({email:v,at:Date.now(),from:"games"}); msg.textContent="You're on the list. See you down the rabbithole."; em.value=""; }
-  catch(err){ msg.textContent="Couldn't save that just now. Try again in a moment."; }
+  e.preventDefault();
+  const em=document.getElementById("email"), hp=document.getElementById("hp-website"), btn=document.getElementById("sbtn"), msg=document.getElementById("smsg");
+  const v=em.value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ msg.textContent="that email doesn't look right. check it and try again."; em.focus(); return; }
+  const qs=new URLSearchParams(location.search);
+  const srcParts=[qs.get("utm_source"),qs.get("utm_campaign")].filter(Boolean);
+  const source=srcParts.length ? srcParts.join(":") : "ndigocartel.com/games";
+  btn.disabled=true; btn.textContent="saving..."; msg.textContent="";
+  try{
+    const r=await fetch("https://ndigo-subscribe.pages.dev/api/subscribe",{
+      method:"POST",
+      headers:{"Content-Type":"application/json",Accept:"application/json"},
+      body:JSON.stringify({email:v,website:hp?hp.value:"",source,referrer:location.href})
+    });
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok || !data.ok) throw new Error(data.error||String(r.status));
+    msg.textContent=data.double_opt_in
+      ? "check your inbox to confirm your spot down the rabbithole."
+      : "you're on the list. see you down the rabbithole.";
+    em.value="";
+  }catch(err){
+    msg.textContent="couldn't save that just now. try again in a moment.";
+  }finally{
+    btn.disabled=false; btn.textContent="notify me";
+  }
 });
 /* footage slots: fill FOOTAGE with {title, src} as clips come in */
 const FOOTAGE=[{title:"The streets",src:"footage/reel-streets.mp4"},{title:"The harbor",src:"footage/reel-harbor.mp4"},{title:"The build",src:"footage/reel-build.mp4"}];

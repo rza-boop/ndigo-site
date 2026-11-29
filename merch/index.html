@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>merch · ndigo cartel</title>
 <meta name="description" content="ndigo cartel merch. Exclusive, never on Amazon.">
 <link rel="canonical" href="https://www.ndigocartel.com/merch/">
@@ -13,9 +14,7 @@
 <meta name="theme-color" content="#16141A">
 <style>body{margin:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <style>.review,.tag{display:none!important}</style>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-YPRTXWCXV0"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-YPRTXWCXV0");</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YPRTXWCXV0"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-YPRTXWCXV0");</script>
 </head><body>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Martian+Mono:wght@400;600&family=Rubik+Mono+One&display=swap">
 <style>
@@ -103,13 +102,6 @@ main{padding-block:22px 60px}
 @media (prefers-reduced-motion:reduce){.drawer{transition:none}}
 </style>
 
-<div class="review gut"><div class="in">
-  <div class="what"></div>
-  <div class="seg" role="group" aria-label="Vote"><button type="button" data-v="Pick" aria-pressed="false">Pick</button><button type="button" data-v="Revise" aria-pressed="false">Revise</button><button type="button" data-v="Drop" aria-pressed="false">Drop</button></div>
-  <textarea id="note-m" placeholder="Note" aria-label="Note on the merch store"></textarea>
-  <span class="status" id="status">Connecting…</span>
-</div></div>
-
 <header class="top gut"><div class="in">
   <div class="brand"><span id="mark"></span><span class="crumb"><a href="/">ndigo cartel</a> / <b>merch</b></span></div>
   <button type="button" class="cartbtn" id="cartbtn" aria-label="Open cart"><svg viewBox="0 0 26 18"><path d="M1 1h24v5a3 3 0 0 0 0 6v5H1v-5a3 3 0 0 0 0-6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 2v14" stroke="currentColor" stroke-dasharray="2 2"/></svg>cart <b id="cartn">0</b></button>
@@ -168,12 +160,5 @@ function renderCart(){
 }
 renderCart();
 
-let vote=null,note="",db=null; const btns=[...document.querySelectorAll(".review .seg button")], ta=document.getElementById("note-m");
-const paint=()=>{btns.forEach(b=>b.setAttribute("aria-pressed",String(vote===b.dataset.v))); if(document.activeElement!==ta) ta.value=note;};
-btns.forEach(b=>b.onclick=()=>{vote=vote===b.dataset.v?null:b.dataset.v; paint(); save();});
-ta.onchange=()=>{note=ta.value; save();};
-const st=t=>document.getElementById("status").textContent=t;
-async function save(){const d={r:vote,note,at:Date.now()}; if(!db){try{localStorage.setItem("ndigo-merch2",JSON.stringify(d))}catch(e){} return;} try{await db.doc("review/merch2").set(d); st("Saved")}catch(e){st("Didn’t save: "+(e?.message||e?.code||"error"))}}
-(async()=>{db=await (window.claude?.use?.("db") ?? null); if(!db){st("Saving in this browser only.");return;} st("Connected."); db.doc("review/merch2").onSnapshot(s=>{const v=s.data(); if(v){vote=v.r||null; note=v.note||""; paint();}},()=>st("Lost the connection. Reload."));})();
 </script>
 </body></html>
